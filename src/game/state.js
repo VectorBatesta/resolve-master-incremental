@@ -1,6 +1,6 @@
 import { RESOURCE_DEFINITIONS } from "../data/resources.js";
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 function createDefaultResources() {
     const resources = {};
@@ -53,7 +53,8 @@ export function createNewSave() {
             carriedEssence: 0,
             x: 0,
             y: 0,
-            seed: 0,
+            // true while a discovery at these coordinates is waiting to be examined
+            visitedTiles: {},
             movementHintDismissed: false
         },
         modifiers: {

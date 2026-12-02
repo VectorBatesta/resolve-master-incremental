@@ -61,6 +61,7 @@ li::marker{
     box-sizing: border-box;
 
     display: flex;
+    overflow-x: auto;
 }
 
 
@@ -86,6 +87,15 @@ li::marker{
 #tab1_divEsq,
 #tab2_divEsq{
     width: 38.46%;
+}
+
+#tab1_divEsq{
+    display: flex;
+    flex-direction: column;
+}
+
+#btn_saveWipe{
+    margin-top: auto;
 }
 
 #tab1_divCent,
@@ -223,6 +233,7 @@ li::marker{
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-start;
+    gap: 6px;
 }
 .purgeStatusList{
     height: 100%;
@@ -232,9 +243,29 @@ li::marker{
 /* li - div*/
 .status{
     display: flex;
-    margin-bottom: 0px;
+    align-items: flex-start;
+    gap: 8px;
     box-sizing: border-box;
-    list-style-position: inside
+    list-style-position: inside;
+    font-size: 0.8em;
+    line-height: 1.2;
+}
+.status > img{
+    flex: none;
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+.status > div{
+    min-width: 0;
+}
+.status > div > span{
+    display: block;
+    font-size: 1.125em;
+    font-weight: bold;
+}
+.status li{
+    font-size: 0.875em;
 }
 .status.debuff{
     color: red;
@@ -342,7 +373,7 @@ li::marker{
 
 .status.criticalCurse{
     border: 2px solid rgba(255, 0, 0, 0.9);
-    padding: 6px;
+    padding: 4px;
     background-color: rgba(100, 0, 0, 0.28);
     box-shadow: 0 0 18px rgba(255, 0, 0, 0.35);
     animation: criticalCursePulse 1.5s ease-in-out infinite alternate;
@@ -418,6 +449,7 @@ li::marker{
 
     font-size: 0.8em;
     opacity: 0.7;
+    text-align: center;
     white-space: nowrap;
     pointer-events: none;
 
@@ -428,43 +460,49 @@ li::marker{
 }
 
 #explorationMap{
+    --tile-size: calc(100% / 11);
+    --step-duration: 140ms;
+
     width: min(78%, 560px);
     aspect-ratio: 1;
 
-    display: grid;
-    grid-template-columns: repeat(11, 1fr);
-    grid-template-rows: repeat(11, 1fr);
+    position: relative;
+    overflow: hidden;
 
     border: 1px solid rgb(110, 110, 110);
     background-color: rgb(8, 8, 10);
 }
 
+#explorationTerrain{
+    position: absolute;
+    inset: 0;
+    transform: translate(
+        calc(var(--map-x, 0) * var(--tile-size)),
+        calc(var(--map-y, 0) * var(--tile-size))
+    );
+}
+
+.explorationTile,
+#explorationPlayer{
+    position: absolute;
+    width: var(--tile-size);
+    height: var(--tile-size);
+    left: calc(50% + (var(--map-x, 0) - 0.5) * var(--tile-size));
+    top: calc(50% + (var(--map-y, 0) - 0.5) * var(--tile-size));
+}
+
 .explorationTile{
-    position: relative;
-    border: 1px solid rgba(150, 150, 150, 0.08);
+    border: 1px solid rgba(150, 150, 150, 0.15);
     box-sizing: border-box;
+    background: rgb(20, 20, 24);
 }
 
-.explorationTile.terrainEmpty{
-    background: rgb(13, 13, 17);
-}
-.explorationTile.terrainDust{
-    background:
-        radial-gradient(circle at 32% 38%, rgba(135, 125, 110, 0.20) 0 7%, transparent 9%),
-        rgb(18, 17, 16);
-}
-.explorationTile.terrainMist{
-    background:
-        radial-gradient(circle at 65% 40%, rgba(105, 120, 145, 0.24), transparent 55%),
-        rgb(12, 15, 20);
-}
-.explorationTile.terrainDense{
-    background:
-        radial-gradient(circle, rgba(120, 95, 145, 0.28) 0 18%, transparent 22%),
-        rgb(16, 12, 20);
+#explorationPlayer{
+    z-index: 1;
+    pointer-events: none;
 }
 
-.explorationTile.playerTile::after{
+#explorationPlayer::after{
     content: "";
     position: absolute;
     width: 42%;
@@ -477,7 +515,7 @@ li::marker{
     box-sizing: border-box;
     box-shadow: 0 0 9px rgba(235, 235, 235, 0.45);
 }
-.explorationTile.playerTile::before{
+#explorationPlayer::before{
     content: "";
     position: absolute;
     width: 10%;
@@ -488,6 +526,16 @@ li::marker{
     border-radius: 50%;
     background: white;
     z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference){
+    #explorationTerrain.explorationMoving{
+        transition: transform var(--step-duration) ease-out;
+    }
+
+    #explorationTerrain.explorationMoving #explorationPlayer{
+        transition: left var(--step-duration) ease-out, top var(--step-duration) ease-out;
+    }
 }
 
 /*********************************/

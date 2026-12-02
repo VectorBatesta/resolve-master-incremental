@@ -80,6 +80,10 @@ function createTabs() {
         screen(3);
         updateExplorationDisplay();
     });
+
+    newTabButton("tabButton_cultivation", "Cultivation", 4, () => {
+        screen(4);
+    });
 }
 
 function createStatusEffects() {
@@ -100,10 +104,10 @@ function createStatusEffects() {
 function gameOnLoad() {
     loadGame();
 
-    screen(gameVariables.exploration.active ? 3 : 1);
     addWelcomeLore();
     createGameButtons();
     createTabs();
+    screen(gameVariables.exploration.active ? 3 : 1);
     createStatusEffects();
 
     updateResourcesDisplay();

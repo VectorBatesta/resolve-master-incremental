@@ -6,67 +6,66 @@ import {
     updateTabsDisplay
 } from "../ui/render.js";
 
-const VIEW_SIZE = 11;
-const VIEW_RADIUS = Math.floor(VIEW_SIZE / 2);
+const CAMERA_FOLLOW_DISTANCE = 2;
 const ESSENCE_STEP = 0.5;
 const MOVEMENT_COST = 0.5;
+const DISCOVERY_CHANCE = 1 / 5;
 
-function createExplorationSeed() {
-    return Math.floor(Math.random() * 2147483646) + 1;
+const MOVEMENT_KEYS = {
+    arrowup: [0, -1],
+    w: [0, -1],
+    arrowdown: [0, 1],
+    s: [0, 1],
+    arrowleft: [-1, 0],
+    a: [-1, 0],
+    arrowright: [1, 0],
+    d: [1, 0]
+};
+
+const camera = { x: 0, y: 0 };
+
+function setMapCoordinates(element, x, y) {
+    element.style.setProperty("--map-x", x);
+    element.style.setProperty("--map-y", y);
 }
 
-function coordinateNoise(x, y) {
-    let value = Math.imul(x, 374761393);
-    value = (value + Math.imul(y, 668265263)) | 0;
-    value = (value + Math.imul(gameVariables.exploration.seed, 1442695041)) | 0;
-    value = Math.imul(value ^ (value >>> 13), 1274126177);
-    value ^= value >>> 16;
-
-    return (value >>> 0) / 4294967295;
+function revealTile(x, y) {
+    const tile = document.createElement("div");
+    tile.className = "explorationTile";
+    setMapCoordinates(tile, x, y);
+    document.getElementById("explorationTerrain").appendChild(tile);
 }
 
-function getTerrainClass(x, y) {
-    const noise = coordinateNoise(x, y);
+function updateMapPosition(centerCamera = false) {
+    const terrain = document.getElementById("explorationTerrain");
+    const player = document.getElementById("explorationPlayer");
+    const { x, y } = gameVariables.exploration;
+    const distance = centerCamera ? 0 : CAMERA_FOLLOW_DISTANCE;
 
-    if (noise < 0.50) {
-        return "terrainEmpty";
-    }
-    if (noise < 0.70) {
-        return "terrainDust";
-    }
-    if (noise < 0.90) {
-        return "terrainMist";
-    }
+    camera.x = Math.min(x + distance, Math.max(camera.x, x - distance));
+    camera.y = Math.min(y + distance, Math.max(camera.y, y - distance));
 
-    return "terrainDense";
+    terrain.classList.toggle("explorationMoving", !centerCamera);
+    setMapCoordinates(terrain, -camera.x, -camera.y);
+    setMapCoordinates(player, x, y);
 }
 
-export function renderExplorationMap() {
-    const map = document.getElementById("explorationMap");
+function renderExplorationMap() {
+    const terrain = document.getElementById("explorationTerrain");
+    const player = document.getElementById("explorationPlayer");
+    const { x, y, visitedTiles } = gameVariables.exploration;
 
-    if (!map || !gameVariables.exploration.active) {
-        return;
+    visitedTiles["0,0"] ??= false;
+    visitedTiles[`${x},${y}`] ??= false;
+
+    terrain.replaceChildren(player);
+
+    for (const coordinates of Object.keys(visitedTiles)) {
+        const [tileX, tileY] = coordinates.split(",").map(Number);
+        revealTile(tileX, tileY);
     }
 
-    map.replaceChildren();
-
-    for (let row = 0; row < VIEW_SIZE; row++) {
-        for (let column = 0; column < VIEW_SIZE; column++) {
-            const worldX = gameVariables.exploration.x + column - VIEW_RADIUS;
-            const worldY = gameVariables.exploration.y + row - VIEW_RADIUS;
-            const tile = document.createElement("div");
-
-            tile.classList.add("explorationTile", getTerrainClass(worldX, worldY));
-            tile.dataset.x = worldX;
-            tile.dataset.y = worldY;
-
-            if (row === VIEW_RADIUS && column === VIEW_RADIUS) {
-                tile.classList.add("playerTile");
-            }
-
-            map.appendChild(tile);
-        }
-    }
+    updateMapPosition(true);
 }
 
 function dismissMovementHint() {
@@ -89,22 +88,46 @@ function endExploration() {
     updateTabsDisplay();
 }
 
-function movePlayer(x, y) {
-    if (gameVariables.exploration.carriedEssence < MOVEMENT_COST) {
+function movePlayer(dx, dy) {
+    const exploration = gameVariables.exploration;
+
+    if (exploration.carriedEssence < MOVEMENT_COST) {
         endExploration();
         return;
     }
 
-    gameVariables.exploration.carriedEssence -= MOVEMENT_COST;
-    gameVariables.exploration.x += x;
-    gameVariables.exploration.y += y;
+    exploration.carriedEssence -= MOVEMENT_COST;
+    exploration.x += dx;
+    exploration.y += dy;
+
+    const { x, y, visitedTiles } = exploration;
+    const coordinates = `${x},${y}`;
+    if (!Object.hasOwn(visitedTiles, coordinates)) {
+        const foundSomething = Math.random() < DISCOVERY_CHANCE;
+        visitedTiles[coordinates] = foundSomething;
+        revealTile(x, y);
+
+        if (foundSomething) {
+            addLoreMessage("Your hand brushes against something.");
+        }
+    }
 
     dismissMovementHint();
-    renderExplorationMap();
+    updateMapPosition();
     updateExplorationDisplay();
 }
 
-function handleMovement(event) {
+function interactWithTile() {
+    const { x, y, visitedTiles } = gameVariables.exploration;
+    const coordinates = `${x},${y}`;
+
+    if (visitedTiles[coordinates]) {
+        visitedTiles[coordinates] = false;
+        addLoreMessage("You feel its shape, but cannot tell what it is.");
+    }
+}
+
+function handleExplorationInput(event) {
     const explorationTab = document.getElementById("tab3");
     const activeElement = document.activeElement;
 
@@ -121,23 +144,20 @@ function handleMovement(event) {
     }
 
     const key = event.key.toLowerCase();
-    const movement = {
-        arrowup: [0, -1],
-        w: [0, -1],
-        arrowdown: [0, 1],
-        s: [0, 1],
-        arrowleft: [-1, 0],
-        a: [-1, 0],
-        arrowright: [1, 0],
-        d: [1, 0]
-    }[key];
+    if (key === "z" || key === " ") {
+        event.preventDefault();
+        if (!event.repeat) {
+            interactWithTile();
+        }
+        return;
+    }
 
-    if (!movement) {
+    if (!Object.hasOwn(MOVEMENT_KEYS, key)) {
         return;
     }
 
     event.preventDefault();
-    movePlayer(movement[0], movement[1]);
+    movePlayer(...MOVEMENT_KEYS[key]);
 }
 
 export function changeExplorationEssence(direction) {
@@ -157,8 +177,13 @@ export function changeExplorationEssence(direction) {
 }
 
 export function startExploration() {
+    const exploration = gameVariables.exploration;
+    if (exploration.active) {
+        return;
+    }
+
     const condensedEssence = gameVariables.resources.condensedEssence;
-    const selectedEssence = gameVariables.exploration.selectedEssence;
+    const selectedEssence = exploration.selectedEssence;
     const selection = document.getElementById("explorationEssenceSelection");
 
     if (selectedEssence < MOVEMENT_COST || condensedEssence.amount < selectedEssence) {
@@ -171,12 +196,12 @@ export function startExploration() {
     }
 
     condensedEssence.amount -= selectedEssence;
-    gameVariables.exploration.active = true;
-    gameVariables.exploration.carriedEssence = selectedEssence;
-    gameVariables.exploration.x = 0;
-    gameVariables.exploration.y = 0;
-    gameVariables.exploration.seed = createExplorationSeed();
-    gameVariables.exploration.movementHintDismissed = false;
+    exploration.active = true;
+    exploration.carriedEssence = selectedEssence;
+    exploration.x = 0;
+    exploration.y = 0;
+    exploration.visitedTiles = {};
+    exploration.movementHintDismissed = false;
 
     document.getElementById("gameScreen")?.classList.add("explorationActive");
 
@@ -210,5 +235,5 @@ export function initializeExploration() {
         renderExplorationMap();
     }
 
-    window.addEventListener("keydown", handleMovement);
+    window.addEventListener("keydown", handleExplorationInput);
 }

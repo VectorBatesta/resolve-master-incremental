@@ -178,11 +178,12 @@ export function updateTabsDisplay() {
     const coreTabButton = document.getElementById("tabButton_core");
     const purgeTabButton = document.getElementById("tabButton_purge");
     const exploreTabButton = document.getElementById("tabButton_explore");
+    const cultivationTabButton = document.getElementById("tabButton_cultivation");
 
     const tabsVisible = !gameVariables.exploration.active;
 
     if (coreTabButton) {
-        coreTabButton.classList.toggle("_visible", gameVariables.unlocks.purge && tabsVisible);
+        coreTabButton.classList.toggle("_visible", tabsVisible);
     }
 
     if (purgeTabButton) {
@@ -194,6 +195,10 @@ export function updateTabsDisplay() {
             "_visible",
             gameVariables.unlocks.exploration && tabsVisible
         );
+    }
+
+    if (cultivationTabButton) {
+        cultivationTabButton.classList.toggle("_visible", tabsVisible);
     }
 }
 
