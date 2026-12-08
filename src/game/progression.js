@@ -6,7 +6,7 @@ import {
     updateTabsDisplay
 } from "../ui/render.js";
 
-function triggerOnce(triggerId, condition, callback) {
+export function triggerOnce(triggerId, condition, callback) {
     if (!gameVariables.progression.triggers[triggerId] && condition) {
         gameVariables.progression.triggers[triggerId] = true;
         callback();
@@ -18,11 +18,11 @@ export function progressionDetection() {
     const condensedEssence = gameVariables.resources.condensedEssence.amount;
     const condensationFailures = gameVariables.progression.stats.condensationFailures;
 
-    triggerOnce("essenceAbsorptionStarted", essence >= 2, () => {
+    triggerOnce("essenceAbsorptionStarted", essence >= 1, () => {
         addLoreMessage("You begin to absorb the essence around you.");
     });
 
-    if (!gameVariables.status.essenceHindranceRevealed && essence >= 4) {
+    if (!gameVariables.status.essenceHindranceRevealed && essence >= 3) {
         gameVariables.status.essenceHindranceRevealed = true;
         addLoreMessage("You feel that accumulating essence is getting harder than it should...");
         updateEffectsDisplay();

@@ -1,4 +1,5 @@
-import { getCondensationFailureChance } from "../game/resources.js";
+import { EXPLORATION_MOVEMENT_COST, RESOURCE_DEFINITIONS } from "./resources.js";
+import { getCondensationFailureChance, getCondensationOutput } from "../game/resources.js";
 
 export const SELF_EXAMINATION_CURSE_IDS = [
     "movementImpairment",
@@ -21,7 +22,10 @@ export const STATUS_EFFECT_DEFINITIONS = {
         },
         getDetailTexts(gameVariables) {
             return [
-                "Curse Power: " + gameVariables.modifiers.essenceHindrance
+                {
+                    label: "Curse Power: ",
+                    value: String(gameVariables.modifiers.essenceHindrance)
+                }
             ];
         }
     },
@@ -37,8 +41,10 @@ export const STATUS_EFFECT_DEFINITIONS = {
         },
         getDetailTexts() {
             return [
-                "Current failure chance: " +
-                (getCondensationFailureChance() * 100).toFixed(1) + "%"
+                {
+                    label: "Current failure chance: ",
+                    value: (getCondensationFailureChance() * 100).toFixed(1) + "%"
+                }
             ];
         }
     },
@@ -46,7 +52,7 @@ export const STATUS_EFFECT_DEFINITIONS = {
         imageName: "placeholder.png",
         title: "Movement Impairment",
         description: "Your body is missing something fundamental for movement.",
-        amountLines: 1,
+        amountLines: 2,
         curse: true,
         purgeOnly: true,
         revealBucket: "selfExamination",
@@ -56,13 +62,16 @@ export const STATUS_EFFECT_DEFINITIONS = {
         },
         getDetailTexts() {
             return ["You don't have the right leg."];
+        },
+        getCultivationDetail() {
+            return { label: "costs more to explore: ", value: EXPLORATION_MOVEMENT_COST.toFixed(2) };
         }
     },
     workImpairment: {
         imageName: "placeholder.png",
         title: "Work Impairment",
         description: "Even simple physical work is severely limited.",
-        amountLines: 1,
+        amountLines: 2,
         curse: true,
         purgeOnly: true,
         revealBucket: "selfExamination",
@@ -72,6 +81,9 @@ export const STATUS_EFFECT_DEFINITIONS = {
         },
         getDetailTexts() {
             return ["You don't have the left arm."];
+        },
+        getCultivationDetail() {
+            return { label: "cultivation is inefficient: ", value: "[value]" };
         }
     },
     hardOfHearing: {
@@ -94,7 +106,7 @@ export const STATUS_EFFECT_DEFINITIONS = {
         imageName: "placeholder.png",
         title: "Blindness",
         description: "Your sight is severely damaged.",
-        amountLines: 2,
+        amountLines: 3,
         curse: true,
         purgeOnly: true,
         revealBucket: "selfExamination",
@@ -107,13 +119,19 @@ export const STATUS_EFFECT_DEFINITIONS = {
                 "Blind in the right eye.",
                 "Your left eye is missing."
             ];
+        },
+        getCultivationDetail(gameVariables) {
+            return {
+                label: "things far away are hidden: view distance is ",
+                value: String(gameVariables.modifiers.explorationViewDistance)
+            };
         }
     },
     bleeding: {
         imageName: "placeholder.png",
         title: "Bleeding",
         description: "Your body is failing to retain its blood.",
-        amountLines: 1,
+        amountLines: 2,
         curse: true,
         purgeOnly: true,
         critical: true,
@@ -131,6 +149,19 @@ export const STATUS_EFFECT_DEFINITIONS = {
             }
 
             return ["Currently losing blood rapidly."];
+        },
+        getCultivationDetail(gameVariables) {
+            const fullOutput = RESOURCE_DEFINITIONS.essence.condensation.outputAfterBleeding;
+            const output = getCondensationOutput();
+            const efficiency = (output / fullOutput) * 100;
+
+            return {
+                label: gameVariables.progression.triggers.bleedingStemmed
+                    ? "Condensation recovered: "
+                    : "simply holding it in takes effort, which could be used elsewhere: ",
+                value: Number(efficiency.toFixed(1)) + "%",
+                suffix: " of condensation"
+            };
         }
     }
 };

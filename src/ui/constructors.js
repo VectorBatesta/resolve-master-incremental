@@ -153,6 +153,7 @@ export function newStatusEffect(
         effectDescrTitle.textContent = title;
 
         const effectDescr = document.createElement("div");
+        effectDescr.className = "statusDescription";
         effectDescr.textContent = descr;
 
         const effectDetails = document.createElement("ul");

@@ -1,14 +1,19 @@
+import { GATHERABLE_MATERIAL_IDS, MATERIAL_DEFINITIONS, getMaterialName } from "../data/materials.js";
+import {
+    EXPLORATION_ESSENCE_STEP as ESSENCE_STEP,
+    EXPLORATION_MOVEMENT_COST as MOVEMENT_COST
+} from "../data/resources.js";
 import { gameVariables } from "./state.js";
+import { triggerOnce } from "./progression.js";
 import { addLoreMessage } from "../ui/constructors.js";
 import {
     updateExplorationDisplay,
+    updateEffectsDisplay,
     updateResourcesDisplay,
     updateTabsDisplay
 } from "../ui/render.js";
 
 const CAMERA_FOLLOW_DISTANCE = 2;
-const ESSENCE_STEP = 0.5;
-const MOVEMENT_COST = 0.5;
 const DISCOVERY_CHANCE = 1 / 5;
 
 const MOVEMENT_KEYS = {
@@ -29,11 +34,35 @@ function setMapCoordinates(element, x, y) {
     element.style.setProperty("--map-y", y);
 }
 
-function revealTile(x, y) {
+function revealTile(x, y, unvisited = false) {
     const tile = document.createElement("div");
     tile.className = "explorationTile";
+    tile.classList.toggle("unvisitedTile", unvisited);
     setMapCoordinates(tile, x, y);
     document.getElementById("explorationTerrain").appendChild(tile);
+}
+
+function rollGatherableMaterial() {
+    const index = Math.floor(Math.random() * GATHERABLE_MATERIAL_IDS.length);
+    return GATHERABLE_MATERIAL_IDS[index];
+}
+
+function updateNearbyTiles() {
+    const terrain = document.getElementById("explorationTerrain");
+    const { x, y, visitedTiles } = gameVariables.exploration;
+    const distance = gameVariables.modifiers.explorationViewDistance;
+
+    for (const tile of terrain.querySelectorAll(".unvisitedTile")) {
+        tile.remove();
+    }
+
+    for (let tileY = y - distance; tileY <= y + distance; tileY++) {
+        for (let tileX = x - distance; tileX <= x + distance; tileX++) {
+            if (!Object.hasOwn(visitedTiles, `${tileX},${tileY}`)) {
+                revealTile(tileX, tileY, true);
+            }
+        }
+    }
 }
 
 function updateMapPosition(centerCamera = false) {
@@ -60,11 +89,16 @@ function renderExplorationMap() {
 
     terrain.replaceChildren(player);
 
-    for (const coordinates of Object.keys(visitedTiles)) {
+    for (const [coordinates, discovery] of Object.entries(visitedTiles)) {
+        if (discovery === true) {
+            visitedTiles[coordinates] = rollGatherableMaterial();
+        }
+
         const [tileX, tileY] = coordinates.split(",").map(Number);
         revealTile(tileX, tileY);
     }
 
+    updateNearbyTiles();
     updateMapPosition(true);
 }
 
@@ -100,11 +134,15 @@ function movePlayer(dx, dy) {
     exploration.x += dx;
     exploration.y += dy;
 
+    triggerOnce("firstExplorationStep", true, () => {
+        addLoreMessage("seems like you can move through this way, somehow. but it's very costly for the mind...");
+    });
+
     const { x, y, visitedTiles } = exploration;
     const coordinates = `${x},${y}`;
     if (!Object.hasOwn(visitedTiles, coordinates)) {
         const foundSomething = Math.random() < DISCOVERY_CHANCE;
-        visitedTiles[coordinates] = foundSomething;
+        visitedTiles[coordinates] = foundSomething ? rollGatherableMaterial() : false;
         revealTile(x, y);
 
         if (foundSomething) {
@@ -112,7 +150,12 @@ function movePlayer(dx, dy) {
         }
     }
 
+    if (exploration.carriedEssence < MOVEMENT_COST) {
+        addLoreMessage("this method of moving is too costly for the mind... you can only waste essence, but maybe you can get something useful out of it...?");
+    }
+
     dismissMovementHint();
+    updateNearbyTiles();
     updateMapPosition();
     updateExplorationDisplay();
 }
@@ -120,11 +163,26 @@ function movePlayer(dx, dy) {
 function interactWithTile() {
     const { x, y, visitedTiles } = gameVariables.exploration;
     const coordinates = `${x},${y}`;
+    const materialId = visitedTiles[coordinates];
+    const materialName = getMaterialName(materialId);
 
-    if (visitedTiles[coordinates]) {
-        visitedTiles[coordinates] = false;
-        addLoreMessage("You feel its shape, but cannot tell what it is.");
+    if (!materialName) {
+        return;
     }
+
+    visitedTiles[coordinates] = false;
+    const { materials, unlocks } = gameVariables;
+    materials[materialId] = (materials[materialId] ?? 0) + 1;
+    addLoreMessage(`You gather ${materialName}.`);
+
+    if (!unlocks.cultivation && Object.hasOwn(MATERIAL_DEFINITIONS.cultivation, materialId)) {
+        unlocks.cultivation = true;
+        addLoreMessage("maybe there's something you can do to make yourself... better");
+        updateEffectsDisplay();
+        updateTabsDisplay();
+    }
+
+    updateExplorationDisplay();
 }
 
 function handleExplorationInput(event) {
@@ -165,13 +223,8 @@ export function changeExplorationEssence(direction) {
         return;
     }
 
-    const available = gameVariables.resources.condensedEssence.amount;
-    const nextAmount = gameVariables.exploration.selectedEssence + direction * ESSENCE_STEP;
-
-    gameVariables.exploration.selectedEssence = Math.max(
-        0,
-        Math.min(available, Math.round(nextAmount * 2) / 2)
-    );
+    const exploration = gameVariables.exploration;
+    exploration.selectedEssence = Math.max(0, exploration.selectedEssence + direction * ESSENCE_STEP);
 
     updateExplorationDisplay();
 }
@@ -203,6 +256,10 @@ export function startExploration() {
     exploration.visitedTiles = {};
     exploration.movementHintDismissed = false;
 
+    triggerOnce("explorationStarted", true, () => {
+        addLoreMessage("you transpose yourself into a random part of the world, only mind and not body");
+    });
+
     document.getElementById("gameScreen")?.classList.add("explorationActive");
 
     updateResourcesDisplay();
@@ -229,11 +286,10 @@ export function initializeExploration() {
         hint.classList.add("_faded");
     }
 
-    updateExplorationDisplay();
-
     if (gameVariables.exploration.active) {
         renderExplorationMap();
     }
 
+    updateExplorationDisplay();
     window.addEventListener("keydown", handleExplorationInput);
 }

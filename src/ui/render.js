@@ -1,4 +1,5 @@
-import { RESOURCE_DEFINITIONS } from "../data/resources.js";
+import { getMaterialName } from "../data/materials.js";
+import { EXPLORATION_ESSENCE_STEP, RESOURCE_DEFINITIONS } from "../data/resources.js";
 import {
     SELF_EXAMINATION_CURSE_IDS,
     STATUS_EFFECT_DEFINITIONS
@@ -40,6 +41,7 @@ export function updateResourcesDisplay() {
 
 export function updateEffectsDisplay() {
     const statuses = document.getElementsByClassName("status");
+    const cultivationUnlocked = gameVariables.unlocks.cultivation;
 
     for (const status of statuses) {
         const definition = STATUS_EFFECT_DEFINITIONS[status.dataset.effectId];
@@ -52,6 +54,7 @@ export function updateEffectsDisplay() {
             ? definition.isCritical(gameVariables)
             : Boolean(definition.critical);
         status.classList.toggle("criticalCurse", critical);
+        status.classList.toggle("cultivationDetails", cultivationUnlocked);
 
         const isPurgeList = status.parentElement.classList.contains("purgeStatusList");
         const visibleByDiscovery = definition.isVisible
@@ -68,14 +71,39 @@ export function updateEffectsDisplay() {
         }
 
         const detailTexts = definition.getDetailTexts(gameVariables);
+        if (cultivationUnlocked && definition.getCultivationDetail) {
+            detailTexts.push(definition.getCultivationDetail(gameVariables));
+        }
+
         const detailElements = status.getElementsByClassName("effect_detail_text");
 
         for (let i = 0; i < detailElements.length; i++) {
-            detailElements[i].textContent = detailTexts[i] || "";
+            updateEffectDetail(detailElements[i], detailTexts[i]);
         }
     }
 
     updateCurseVignette();
+}
+
+function updateEffectDetail(element, detail) {
+    const hasValue = typeof detail === "object";
+    element.hidden = detail === undefined;
+    element.classList.toggle("debuffDetail", hasValue);
+
+    if (!hasValue) {
+        const text = detail ?? "";
+        if (element.textContent !== text) {
+            element.textContent = text;
+        }
+        return;
+    }
+
+    const { label, value, suffix = "" } = detail;
+    if (element.textContent !== label + value + suffix) {
+        const valueElement = document.createElement("strong");
+        valueElement.textContent = value;
+        element.replaceChildren(label, valueElement, suffix);
+    }
 }
 
 export function flashStatusEffect(effectId) {
@@ -198,7 +226,7 @@ export function updateTabsDisplay() {
     }
 
     if (cultivationTabButton) {
-        cultivationTabButton.classList.toggle("_visible", tabsVisible);
+        cultivationTabButton.classList.toggle("_visible", gameVariables.unlocks.cultivation && tabsVisible);
     }
 }
 
@@ -208,11 +236,12 @@ export function updateExplorationDisplay() {
     const selectedAmount = document.getElementById("explorationEssenceAmount");
     const fuel = document.getElementById("explorationFuel");
     const hint = document.getElementById("movementHint");
+    const gatherHint = document.getElementById("gatherHint");
     const available = gameVariables.resources.condensedEssence.amount;
+    const exploration = gameVariables.exploration;
 
-    if (gameVariables.exploration.selectedEssence > available) {
-        gameVariables.exploration.selectedEssence = Math.floor(available * 2) / 2;
-    }
+    const selection = Math.min(exploration.selectedEssence, available);
+    exploration.selectedEssence = Math.floor(selection / EXPLORATION_ESSENCE_STEP) * EXPLORATION_ESSENCE_STEP;
 
     if (selectedAmount) {
         selectedAmount.textContent = gameVariables.exploration.selectedEssence.toFixed(1);
@@ -228,6 +257,13 @@ export function updateExplorationDisplay() {
             "_faded",
             gameVariables.exploration.movementHintDismissed
         );
+    }
+
+    if (gatherHint) {
+        const { active, x, y, visitedTiles } = exploration;
+        const materialName = active && getMaterialName(visitedTiles[`${x},${y}`]);
+        gatherHint.hidden = !materialName;
+        gatherHint.textContent = materialName ? `Press Z or Space to gather ${materialName}` : "";
     }
 
     if (preparation) {

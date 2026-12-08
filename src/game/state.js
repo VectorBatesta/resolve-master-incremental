@@ -1,6 +1,6 @@
 import { RESOURCE_DEFINITIONS } from "../data/resources.js";
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 function createDefaultResources() {
     const resources = {};
@@ -30,7 +30,8 @@ export function createNewSave() {
         unlocks: {
             essenceCondensation: false,
             purge: false,
-            exploration: false
+            exploration: false,
+            cultivation: false
         },
         progression: {
             triggers: {
@@ -39,7 +40,9 @@ export function createNewSave() {
                 purgeOpened: false,
                 selfExamined: false,
                 selfExaminationComplete: false,
-                bleedingStemmed: false
+                bleedingStemmed: false,
+                explorationStarted: false,
+                firstExplorationStep: false
             },
             stats: {
                 condensationAttempts: 0,
@@ -53,15 +56,17 @@ export function createNewSave() {
             carriedEssence: 0,
             x: 0,
             y: 0,
-            // true while a discovery at these coordinates is waiting to be examined
+            // a material id while there is something left to gather
             visitedTiles: {},
             movementHintDismissed: false
         },
         modifiers: {
             essenceHindrance: 100,
-            condensationHindrance: 20
+            condensationHindrance: 20,
+            explorationViewDistance: 0
         },
         resources: createDefaultResources(),
+        materials: {},
         wipingSave: true
     };
 }

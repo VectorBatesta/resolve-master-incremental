@@ -9,6 +9,12 @@ export function fixMaxAll() {
     }
 }
 
+export function getCondensationOutput() {
+    const { output, outputAfterBleeding } = RESOURCE_DEFINITIONS.essence.condensation;
+
+    return gameVariables.progression.triggers.bleedingStemmed ? outputAfterBleeding : output;
+}
+
 export function getCondensationSuccessChance() {
     const condensedEssence = gameVariables.resources.condensedEssence;
     const condensation = RESOURCE_DEFINITIONS.essence.condensation;
@@ -17,7 +23,7 @@ export function getCondensationSuccessChance() {
         gameVariables.modifiers.condensationHindrance
     ) / 100;
 
-    const projectedAmount = condensedEssence.amount + condensation.output;
+    const projectedAmount = condensedEssence.amount + getCondensationOutput();
     const excessCondensedEssence = Math.max(
         0,
         projectedAmount - condensation.guaranteedUntil

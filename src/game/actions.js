@@ -6,6 +6,7 @@ import {
 import { gameVariables } from "./state.js";
 import {
     fixMaxAll,
+    getCondensationOutput,
     getCondensationSuccessChance
 } from "./resources.js";
 import {
@@ -25,11 +26,7 @@ export function getEssenceAbsorptionGain() {
     const absorption = RESOURCE_DEFINITIONS.essence.absorption;
     const hindrancePower = Math.max(0, gameVariables.modifiers.essenceHindrance) / 100;
 
-    const accumulatedEssence = essence.amount / absorption.hindrancePivot;
-    const hindrance = 1 + hindrancePower * Math.pow(
-        accumulatedEssence,
-        absorption.hindranceCurvePower
-    );
+    const hindrance = 1 + hindrancePower * absorption.hindrancePerEssence * essence.amount;
 
     return absorption.baseGain / hindrance;
 }
@@ -54,7 +51,8 @@ export function condenseEssence() {
         gameVariables.progression.stats.condensationAttempts += 1;
 
         if (Math.random() <= getCondensationSuccessChance()) {
-            condensedEssence.amount += condensation.output;
+            const amount = condensedEssence.amount + getCondensationOutput();
+            condensedEssence.amount = Number(amount.toFixed(RESOURCE_DEFINITIONS.condensedEssence.decimals));
             gameVariables.progression.stats.condensationSuccesses += 1;
         }
         else {

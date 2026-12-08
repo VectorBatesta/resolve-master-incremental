@@ -82,7 +82,12 @@ function createTabs() {
     });
 
     newTabButton("tabButton_cultivation", "Cultivation", 4, () => {
+        if (!gameVariables.unlocks.cultivation || document.getElementById("tab4").classList.contains("_visible")) {
+            return;
+        }
+
         screen(4);
+        addLoreMessage("you recall another way of purifying thy wounds, though this method needs not to see nor move.");
     });
 }
 
