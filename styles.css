@@ -54,21 +54,23 @@ li::marker{
 
 #topMenu{
     width: 100%;
-    height: 30px;
+    min-height: 30px;
+    flex: none;
 
     border: 1px dashed rgb(182, 182, 182);
 
     box-sizing: border-box;
 
     display: flex;
-    overflow-x: auto;
+    flex-wrap: wrap;
 }
 
 
 
 #gameContent{
     width: 100%;
-    flex-grow: 1;
+    min-height: 0;
+    flex: 1;
 
     display: flex;
 }
@@ -80,6 +82,8 @@ li::marker{
 
 #logColumn{
     width: 35%;
+    position: relative;
+    overflow: clip;
 }
 
 
@@ -141,13 +145,19 @@ li::marker{
 
 .tabButton{
     min-width: 100px;
-    height: 100%;
+    max-width: 100%;
+    min-height: 28px;
+    flex: none;
+    box-sizing: border-box;
+    padding-inline: 8px;
 
     border-right: 1px dashed rgb(182, 182, 182);
 
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
 
     cursor: pointer;
     user-select: none;
@@ -182,9 +192,12 @@ li::marker{
 .loreList{
     list-style-type: circle;
 
+    position: absolute;
+    inset: auto 10px 0;
+    min-height: 100%;
+    padding-top: 10px;
     padding-left: 20px;
     margin: 0;
-    width: 100%;
     box-sizing: border-box;
     
     overflow-wrap: break-word;
@@ -657,14 +670,32 @@ li::marker{
 /*****************/
 /** cultivation **/
 /*****************/
+#tab4._visible{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 4fr) minmax(0, 1fr);
+}
+
+#tab4 > .column{
+    padding: 12px;
+    overflow: auto;
+}
+
+.cultivationPanelTitle{
+    margin: 0 0 12px;
+    font-size: 1em;
+    overflow-wrap: anywhere;
+}
+
+.cultivationBedSettings{
+    grid-column: 1 / -1;
+}
+
+
 .cultivationBeds{
     display: flex;
     flex-wrap: wrap;
-    align-content: flex-start;
     gap: 12px;
-    width: 100%;
-    padding: 16px;
-    overflow: auto;
 }
 
 .cultivationBed{
@@ -694,6 +725,10 @@ li::marker{
 
 .cultivationBedStars span{
     font-size: inherit;
+}
+
+.cultivationBedStars.negativeQuality{
+    color: rgb(235, 127, 110);
 }
 
 .cultivationBedPlant{

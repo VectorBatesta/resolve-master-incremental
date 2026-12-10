@@ -6,7 +6,7 @@ import {
     resumeSelfExamination,
     stemBleeding
 } from "./game/actions.js";
-import { progressionDetection, purgeTabOpened } from "./game/progression.js";
+import { progressionDetection, purgeTabOpened, triggerOnce } from "./game/progression.js";
 import { initializeExploration } from "./game/exploration.js";
 import { gameVariables } from "./game/state.js";
 import { isDebugMode } from "./systems/debug.js";
@@ -93,7 +93,9 @@ function createTabs() {
             return;
         }
 
-        addLoreMessage("you recall another way of purifying thy wounds, though this method needs not to see nor move.");
+        triggerOnce("cultivationOpened", true, () => {
+            addLoreMessage("You recall another way to purify thy wounds. This method, however, needs not to see nor move.");
+        });
     });
 }
 

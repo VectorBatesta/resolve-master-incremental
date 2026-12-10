@@ -42,7 +42,7 @@ export function progressionDetection() {
     if (!gameVariables.status.condensationHindranceRevealed && condensationFailures > 0) {
         gameVariables.status.condensationHindranceRevealed = true;
         addLoreMessage(
-            "The condensation collapses before it can stabilize. That should not have happened... what is trying to impede you so much?"
+            "The condensation collapses before it can stabilize. That shouldn't have happened... What or who is trying to impede you so much?"
         );
         updateEffectsDisplay();
     }

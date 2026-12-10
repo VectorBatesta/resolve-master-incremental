@@ -61,7 +61,19 @@
                     </div>
 
                     <div id="tab4" class="tab">
-                        <div id="cultivationBeds" class="column cultivationBeds" aria-label="Cultivation beds"></div>
+                        <section class="column" aria-labelledby="cultivationActionsTitle">
+                            <h2 id="cultivationActionsTitle" class="cultivationPanelTitle">Global Actions</h2>
+                        </section>
+
+                        <section class="column" aria-labelledby="cultivationBedsTitle">
+                            <h2 id="cultivationBedsTitle" class="cultivationPanelTitle">Cultivation Beds</h2>
+                            <div id="cultivationBeds" class="cultivationBeds"></div>
+                        </section>
+
+                        <section class="column cultivationBedSettings" aria-labelledby="cultivationBedSettingsTitle">
+                            <h2 id="cultivationBedSettingsTitle" class="cultivationPanelTitle">Bed Settings</h2>
+                        </section>
+
                         <template id="cultivationBedTemplate">
                             <article class="cultivationBed">
                                 <div class="cultivationBedQuality">

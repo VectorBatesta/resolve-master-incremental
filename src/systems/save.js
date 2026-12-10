@@ -97,6 +97,15 @@ export function migrateSave(save) {
         }
     }
 
+    if (save.version === 11 && Array.isArray(save.cultivationBeds)) {
+        migratedSave.cultivationBeds = save.cultivationBeds.map((bed) => {
+            if (bed.quality === 1 && bed.plantId === null) {
+                return { ...bed, quality: 0 };
+            }
+            return bed;
+        });
+    }
+
     return migratedSave;
 }
 

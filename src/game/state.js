@@ -1,6 +1,6 @@
 import { RESOURCE_DEFINITIONS } from "../data/resources.js";
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 function createDefaultResources() {
     const resources = {};
@@ -42,7 +42,9 @@ export function createNewSave() {
                 selfExaminationComplete: false,
                 bleedingStemmed: false,
                 explorationStarted: false,
-                firstExplorationStep: false
+                firstExplorationStep: false,
+                explorationEssenceSpent: false,
+                cultivationOpened: false
             },
             stats: {
                 condensationAttempts: 0,
@@ -67,7 +69,7 @@ export function createNewSave() {
         },
         resources: createDefaultResources(),
         materials: {},
-        cultivationBeds: Array.from({ length: 3 }, () => ({ quality: 1, plantId: null })),
+        cultivationBeds: Array.from({ length: 3 }, () => ({ quality: 0, plantId: null })),
         wipingSave: true
     };
 }

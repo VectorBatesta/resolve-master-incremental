@@ -8,11 +8,6 @@ import { gameVariables } from "../game/state.js";
 import { isDebugMode } from "../systems/debug.js";
 
 const MAX_BED_QUALITY = 5;
-const DEBUG_CULTIVATION_BEDS = [
-    { quality: 1, plantId: "mendingRoot" },
-    { quality: 3, plantId: "breathroot" },
-    { quality: 5, plantId: "stillbloom" }
-];
 
 export function updateResourcesDisplay() {
     const resourceLists = document.getElementsByClassName("resourceList");
@@ -245,17 +240,21 @@ export function updateTabsDisplay() {
 export function updateCultivationDisplay() {
     const container = document.getElementById("cultivationBeds");
     const template = document.getElementById("cultivationBedTemplate");
-    const beds = isDebugMode() ? DEBUG_CULTIVATION_BEDS : gameVariables.cultivationBeds;
-
     container.replaceChildren();
 
-    for (const bed of beds) {
+    for (const bed of gameVariables.cultivationBeds) {
         const card = template.content.cloneNode(true);
-        const quality = Math.max(0, Math.min(MAX_BED_QUALITY, Math.round(bed.quality)));
+        const quality = Math.min(MAX_BED_QUALITY, Math.round(bed.quality));
+        const isNegative = quality < 0;
         const stars = card.querySelector(".cultivationBedStars");
         stars.setAttribute("aria-label", `Soil quality: ${quality} of ${MAX_BED_QUALITY}`);
-        card.querySelector(".cultivationBedFilledStars").textContent = "⭐".repeat(quality);
-        card.querySelector(".cultivationBedEmptyStars").textContent = "☆".repeat(MAX_BED_QUALITY - quality);
+        stars.classList.toggle("negativeQuality", isNegative);
+        card.querySelector(".cultivationBedFilledStars").textContent = isNegative
+            ? `−${Math.abs(quality)} ★`
+            : "⭐".repeat(quality);
+        card.querySelector(".cultivationBedEmptyStars").textContent = isNegative
+            ? ""
+            : "☆".repeat(MAX_BED_QUALITY - quality);
         card.querySelector(".cultivationBedPlant").textContent = getMaterialName(bed.plantId) ?? "Empty bed";
 
         container.appendChild(card);

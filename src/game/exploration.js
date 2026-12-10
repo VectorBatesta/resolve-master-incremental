@@ -135,7 +135,7 @@ function movePlayer(dx, dy) {
     exploration.y += dy;
 
     triggerOnce("firstExplorationStep", true, () => {
-        addLoreMessage("seems like you can move through this way, somehow. but it's very costly for the mind...");
+        addLoreMessage("You can move here, but even a single step strains your senses.");
     });
 
     const { x, y, visitedTiles } = exploration;
@@ -150,9 +150,9 @@ function movePlayer(dx, dy) {
         }
     }
 
-    if (exploration.carriedEssence < MOVEMENT_COST) {
-        addLoreMessage("this method of moving is too costly for the mind... you can only waste essence, but maybe you can get something useful out of it...?");
-    }
+    triggerOnce("explorationEssenceSpent", exploration.carriedEssence < MOVEMENT_COST, () => {
+        addLoreMessage("This method is too costly for the mind... Perhaps the usage of essence is worth the distress.");
+    });
 
     dismissMovementHint();
     updateNearbyTiles();
@@ -177,7 +177,7 @@ function interactWithTile() {
 
     if (!unlocks.cultivation && Object.hasOwn(MATERIAL_DEFINITIONS.cultivation, materialId)) {
         unlocks.cultivation = true;
-        addLoreMessage("maybe there's something you can do to make yourself... better");
+        addLoreMessage("Perhaps there is a way to mend some of what ails you.");
         updateEffectsDisplay();
         updateTabsDisplay();
     }
@@ -257,7 +257,7 @@ export function startExploration() {
     exploration.movementHintDismissed = false;
 
     triggerOnce("explorationStarted", true, () => {
-        addLoreMessage("you transpose yourself into a random part of the world, only mind and not body");
+        addLoreMessage("Your mind drifts to an unfamiliar corner of the world. Your body stays behind.");
     });
 
     document.getElementById("gameScreen")?.classList.add("explorationActive");
