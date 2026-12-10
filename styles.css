@@ -652,3 +652,64 @@ li::marker{
 #gameScreen.explorationActive #topMenu{
     display: none;
 }
+
+
+/*****************/
+/** cultivation **/
+/*****************/
+.cultivationBeds{
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 16px;
+    overflow: auto;
+}
+
+.cultivationBed{
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 176px;
+    height: 176px;
+    padding: 12px;
+    border: 1px solid rgb(139, 116, 83);
+    background: rgb(22, 18, 14);
+    text-align: center;
+}
+
+.cultivationBedQuality{
+    color: rgb(202, 187, 162);
+    font-size: 16px;
+}
+
+.cultivationBedStars{
+    margin-top: 4px;
+    color: rgb(155, 138, 111);
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.cultivationBedStars span{
+    font-size: inherit;
+}
+
+.cultivationBedPlant{
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    padding: 6px;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.cultivationBedAction{
+    min-height: 30px;
+    border: 1px solid rgb(118, 100, 77);
+    background: rgb(28, 23, 18);
+    color: rgb(182, 167, 147);
+    font: inherit;
+    font-size: 16px;
+}

@@ -9,6 +9,7 @@ import {
 import { progressionDetection, purgeTabOpened } from "./game/progression.js";
 import { initializeExploration } from "./game/exploration.js";
 import { gameVariables } from "./game/state.js";
+import { isDebugMode } from "./systems/debug.js";
 import {
     loadGame,
     saveGame,
@@ -25,14 +26,14 @@ import {
     screen
 } from "./ui/constructors.js";
 import {
+    canOpenCultivation,
     updateButtonsDisplay,
+    updateCultivationDisplay,
     updateEffectsDisplay,
     updateExplorationDisplay,
     updateResourcesDisplay,
     updateTabsDisplay
 } from "./ui/render.js";
-
-const DEBUG_MODE = new URLSearchParams(window.location.search).get("debug") === "1";
 
 function addWelcomeLore() {
     if (gameVariables.wipingSave) {
@@ -49,7 +50,7 @@ function createGameButtons() {
         "btn_absorbEssence",
         "Absorb Essence",
         absorbEssence,
-        DEBUG_MODE ? 50 : 500
+        isDebugMode() ? 50 : 500
     );
     newButton("btn_condenseEssence", "Condense Essence", condenseEssence);
     const btnSaveWipe = newButton("btn_saveWipe", "TERMINATE SAVE", saveWipe);
@@ -82,11 +83,16 @@ function createTabs() {
     });
 
     newTabButton("tabButton_cultivation", "Cultivation", 4, () => {
-        if (!gameVariables.unlocks.cultivation || document.getElementById("tab4").classList.contains("_visible")) {
+        if (!canOpenCultivation() || document.getElementById("tab4").classList.contains("_visible")) {
             return;
         }
 
         screen(4);
+        updateCultivationDisplay();
+        if (!gameVariables.unlocks.cultivation) {
+            return;
+        }
+
         addLoreMessage("you recall another way of purifying thy wounds, though this method needs not to see nor move.");
     });
 }

@@ -5,6 +5,14 @@ import {
     STATUS_EFFECT_DEFINITIONS
 } from "../data/statusEffects.js";
 import { gameVariables } from "../game/state.js";
+import { isDebugMode } from "../systems/debug.js";
+
+const MAX_BED_QUALITY = 5;
+const DEBUG_CULTIVATION_BEDS = [
+    { quality: 1, plantId: "mendingRoot" },
+    { quality: 3, plantId: "breathroot" },
+    { quality: 5, plantId: "stillbloom" }
+];
 
 export function updateResourcesDisplay() {
     const resourceLists = document.getElementsByClassName("resourceList");
@@ -202,6 +210,10 @@ export function updateButtonsDisplay() {
 
 }
 
+export function canOpenCultivation() {
+    return !gameVariables.exploration.active && (gameVariables.unlocks.cultivation || isDebugMode());
+}
+
 export function updateTabsDisplay() {
     const coreTabButton = document.getElementById("tabButton_core");
     const purgeTabButton = document.getElementById("tabButton_purge");
@@ -226,7 +238,27 @@ export function updateTabsDisplay() {
     }
 
     if (cultivationTabButton) {
-        cultivationTabButton.classList.toggle("_visible", gameVariables.unlocks.cultivation && tabsVisible);
+        cultivationTabButton.classList.toggle("_visible", canOpenCultivation());
+    }
+}
+
+export function updateCultivationDisplay() {
+    const container = document.getElementById("cultivationBeds");
+    const template = document.getElementById("cultivationBedTemplate");
+    const beds = isDebugMode() ? DEBUG_CULTIVATION_BEDS : gameVariables.cultivationBeds;
+
+    container.replaceChildren();
+
+    for (const bed of beds) {
+        const card = template.content.cloneNode(true);
+        const quality = Math.max(0, Math.min(MAX_BED_QUALITY, Math.round(bed.quality)));
+        const stars = card.querySelector(".cultivationBedStars");
+        stars.setAttribute("aria-label", `Soil quality: ${quality} of ${MAX_BED_QUALITY}`);
+        card.querySelector(".cultivationBedFilledStars").textContent = "⭐".repeat(quality);
+        card.querySelector(".cultivationBedEmptyStars").textContent = "☆".repeat(MAX_BED_QUALITY - quality);
+        card.querySelector(".cultivationBedPlant").textContent = getMaterialName(bed.plantId) ?? "Empty bed";
+
+        container.appendChild(card);
     }
 }
 

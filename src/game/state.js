@@ -1,6 +1,6 @@
 import { RESOURCE_DEFINITIONS } from "../data/resources.js";
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 function createDefaultResources() {
     const resources = {};
@@ -67,6 +67,7 @@ export function createNewSave() {
         },
         resources: createDefaultResources(),
         materials: {},
+        cultivationBeds: Array.from({ length: 3 }, () => ({ quality: 1, plantId: null })),
         wipingSave: true
     };
 }

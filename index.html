@@ -60,7 +60,22 @@
                         </div>
                     </div>
 
-                    <div id="tab4" class="tab"></div>
+                    <div id="tab4" class="tab">
+                        <div id="cultivationBeds" class="column cultivationBeds" aria-label="Cultivation beds"></div>
+                        <template id="cultivationBedTemplate">
+                            <article class="cultivationBed">
+                                <div class="cultivationBedQuality">
+                                    <div>Soil quality</div>
+                                    <div class="cultivationBedStars" role="img">
+                                        <span class="cultivationBedFilledStars" aria-hidden="true"></span>
+                                        <span class="cultivationBedEmptyStars" aria-hidden="true"></span>
+                                    </div>
+                                </div>
+                                <div class="cultivationBedPlant"></div>
+                                <button type="button" class="cultivationBedAction" disabled>Tend Soil</button>
+                            </article>
+                        </template>
+                    </div>
                 </div>
 
                 <div id="logColumn" class="column">
