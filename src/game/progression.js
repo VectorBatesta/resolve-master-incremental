@@ -1,3 +1,4 @@
+import { RESOURCE_DEFINITIONS } from "../data/resources.js";
 import { gameVariables } from "./state.js";
 import { addLoreMessage } from "../ui/constructors.js";
 import {
@@ -55,6 +56,17 @@ export function progressionDetection() {
     if (gameVariables.progression.triggers.bleedingStemmed && !gameVariables.unlocks.exploration) {
         gameVariables.unlocks.exploration = true;
         updateTabsDisplay();
+    }
+
+    for (const [resourceId, { amount, max }] of Object.entries(gameVariables.resources)) {
+        if (!Number.isFinite(max) || max <= 0 || amount < max) {
+            continue;
+        }
+
+        triggerOnce(`resourceLimitReached:${resourceId}:${max}`, true, () => {
+            const label = RESOURCE_DEFINITIONS[resourceId]?.label ?? resourceId;
+            addLoreMessage(`Your ${label} can grow no further until you break through its current limit.`);
+        });
     }
 }
 
